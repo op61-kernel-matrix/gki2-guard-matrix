@@ -74,16 +74,23 @@ runs:
         version: ${{ inputs.version }}
         root_flavor: ${{ inputs.root_flavor }}
 
-    - name: Enable SUSFS for KernelSU (tiann)
-      # tiann/KernelSU main does NOT carry SUSFS, so for the kernelsu flavor we
-      # apply the enable patch from susfs4ksu onto the KernelSU checkout.
+    - name: Enable SUSFS root hooks
+      # tiann/KernelSU main and the vendored KaliSU v17 core both need the
+      # kernel-side SUSFS hook adapter. Apply the same ABI patch to the selected
+      # root tree before the kernel patch starts calling its ksu_handle_* API.
       # pershoot dev-susfs (next) and BakaSU already include SUSFS, so this is
       # a no-op for those flavors.
-      if: inputs.enabled == 'true' && inputs.root_flavor == 'kernelsu'
+      if: inputs.enabled == 'true' && (inputs.root_flavor == 'kernelsu' || inputs.root_flavor == 'kalisu')
       shell: bash
-      working-directory: ${{ github.workspace }}/kernel/KernelSU
+      working-directory: ${{ github.workspace }}
       run: |
         set -euo pipefail
+        if [ "${{ inputs.root_flavor }}" = "kalisu" ]; then
+          ROOT_DIR="${{ github.workspace }}/kalisu/kernel"
+        else
+          ROOT_DIR="${{ github.workspace }}/kernel/KernelSU"
+        fi
+        cd "$ROOT_DIR"
         UPSTREAM="${{ github.workspace }}/susfs4ksu/kernel_patches/KernelSU/10_enable_susfs_for_ksu.patch"
         # The KSU-side enable patch only touches the KernelSU tree, so it is not
         # kernel-family specific - the seven susfs4ksu copies differ only in how
@@ -104,7 +111,7 @@ runs:
         else
           echo "[*] vendored enable patch does not fit; using the family's own copy"
         fi
-        echo "Applying SUSFS enable patch to KernelSU (tiann) checkout (kernel/KernelSU/kernel)"
+        echo "Applying SUSFS enable patch to ${{ inputs.root_flavor }} checkout ($ROOT_DIR)"
         patch -p1 --forward < "$PATCH"
         # A silently partial apply is the failure mode worth guarding: the
         # kernel then builds without SUSFS hooks and only fails much later.
