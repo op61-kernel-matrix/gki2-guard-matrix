@@ -86,10 +86,10 @@ runs:
       run: |
         set -euo pipefail
         ROOT_DIR="${{ github.workspace }}/kernel/KernelSU"
-        # root-setup stages the vendored source in KaliSU/ and links that exact
+        # root-setup stages the vendored source in kernel/KaliSU/ and links that exact
         # staged tree into kernel/common/drivers/kernelsu.  Patch the staged
         # build input, not the lowercase repository source it was copied from.
-        [ "${{ inputs.root_flavor }}" = "kalisu" ] && ROOT_DIR="${{ github.workspace }}/KaliSU"
+        [ "${{ inputs.root_flavor }}" = "kalisu" ] && ROOT_DIR="${{ github.workspace }}/kernel/KaliSU"
         cd "$ROOT_DIR"
         UPSTREAM="${{ github.workspace }}/susfs4ksu/kernel_patches/KernelSU/10_enable_susfs_for_ksu.patch"
         # The KSU-side enable patch only touches the KernelSU tree, so it is not
@@ -110,7 +110,7 @@ runs:
           # Apply every context-compatible ABI hunk, then verify the complete
           # direct-hook surface below; rejects are expected only for features
           # KaliSU already implements differently.
-          git -C "${{ github.workspace }}" apply --reject --directory=KaliSU "$VENDORED" || true
+          git -C "${{ github.workspace }}" apply --reject --directory=kernel/KaliSU "$VENDORED" || true
           find "$ROOT_DIR" -name '*.rej' -delete
           for symbol in ksu_handle_execveat ksu_handle_post_execveat_sucompat \
                         ksu_handle_faccessat ksu_handle_stat ksu_setup_preinit_file \
