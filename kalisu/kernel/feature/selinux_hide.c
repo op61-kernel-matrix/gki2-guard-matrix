@@ -438,7 +438,7 @@ static int selinux_hide_init_setxattr()
     return 0;
 }
 
-static DEFINE_STATIC_KEY_FALSE(fake_status_initialize_key);
+DEFINE_STATIC_KEY_FALSE(fake_status_initialize_key);
 static struct page *fake_status = NULL;
 
 static void initialize_fake_status()

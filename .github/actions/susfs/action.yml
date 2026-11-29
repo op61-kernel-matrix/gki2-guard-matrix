@@ -85,11 +85,8 @@ runs:
       working-directory: ${{ github.workspace }}
       run: |
         set -euo pipefail
-        if [ "${{ inputs.root_flavor }}" = "kalisu" ]; then
-          ROOT_DIR="${{ github.workspace }}/kalisu/kernel"
-        else
-          ROOT_DIR="${{ github.workspace }}/kernel/KernelSU"
-        fi
+        ROOT_DIR="${{ github.workspace }}/kernel/KernelSU"
+        [ "${{ inputs.root_flavor }}" = "kalisu" ] && ROOT_DIR="${{ github.workspace }}/kalisu"
         cd "$ROOT_DIR"
         UPSTREAM="${{ github.workspace }}/susfs4ksu/kernel_patches/KernelSU/10_enable_susfs_for_ksu.patch"
         # The KSU-side enable patch only touches the KernelSU tree, so it is not
@@ -105,7 +102,33 @@ runs:
         VENDORED="${{ github.workspace }}/.github/patches/susfs-ksu/10_enable_susfs_for_ksu.patch"
         PATCH="$UPSTREAM"
         [ -f "$UPSTREAM" ] || { echo "Missing 10_enable_susfs_for_ksu.patch at $UPSTREAM" >&2; exit 1; }
-        if [ -f "$VENDORED" ] && patch -p1 --dry-run --forward -f < "$VENDORED" >/dev/null 2>&1; then
+        if [ "${{ inputs.root_flavor }}" = "kalisu" ]; then
+          # KaliSU v17 has deliberately diverged from current tiann KernelSU.
+          # Apply every context-compatible ABI hunk, then verify the complete
+          # direct-hook surface below; rejects are expected only for features
+          # KaliSU already implements differently.
+          git -C "${{ github.workspace }}" apply --reject --directory=kalisu "$VENDORED" || true
+          find "$ROOT_DIR" -name '*.rej' -delete
+          for symbol in ksu_handle_execveat ksu_handle_post_execveat_sucompat \
+                        ksu_handle_faccessat ksu_handle_stat ksu_setup_preinit_file \
+                        ksu_preinit_handle_post_execveat ksu_handle_sys_read \
+                        ksu_handle_vfs_fstat; do
+            grep -RqsE "^(int|void)[[:space:]]+${symbol}\\(" "$ROOT_DIR/kernel" || {
+              echo "ERROR: KaliSU SUSFS adapter did not provide ${symbol}" >&2
+              exit 1
+            }
+          done
+          grep -Rq 'DEFINE_STATIC_KEY_TRUE(ksu_is_init_rc_hook_enabled)' "$ROOT_DIR/kernel" || {
+            echo "ERROR: KaliSU SUSFS adapter lacks ksu_is_init_rc_hook_enabled" >&2
+            exit 1
+          }
+          grep -Rq 'DEFINE_STATIC_KEY_FALSE(fake_status_initialize_key)' "$ROOT_DIR/kernel" || {
+            echo "ERROR: KaliSU SUSFS adapter lacks fake_status_initialize_key" >&2
+            exit 1
+          }
+          echo "[*] applied and verified the KaliSU v17 SUSFS direct-hook adapter"
+          exit 0
+        elif [ -f "$VENDORED" ] && patch -p1 --dry-run --forward -f < "$VENDORED" >/dev/null 2>&1; then
           PATCH="$VENDORED"
           echo "[*] using the vendored SUSFS enable patch (applies clean to this KernelSU)"
         else

@@ -32,6 +32,8 @@
 #include "hook/syscall_event_bridge.h"
 #include "preinit/preinit.h"
 
+DEFINE_STATIC_KEY_TRUE(ksu_is_init_rc_hook_enabled);
+
 // clang-format off
 static const char KERNEL_SU_RC[] =
     "\n"
