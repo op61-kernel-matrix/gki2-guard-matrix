@@ -140,6 +140,31 @@ runs:
             echo "ERROR: KaliSU credential helper ABI normalization failed" >&2
             exit 1
           }
+          # Partial application can update the runtime call sites while their
+          # neighbouring declaration/definition hunks miss KaliSU's layout.
+          # Complete that small ABI surface explicitly instead of importing
+          # KernelSU's different core lifecycle.
+          if ! grep -q '^void ksu_stop_input_hook_runtime(void);' "$ROOT_DIR/kernel/runtime/ksud.h"; then
+            sed -i '/^#endif/i void ksu_stop_input_hook_runtime(void);' \
+              "$ROOT_DIR/kernel/runtime/ksud.h"
+          fi
+          RUNTIME="$ROOT_DIR/kernel/runtime/ksud_integration.c"
+          for key in ksu_is_input_hook_enabled is_init_second_stage_not_executed is_first_zygote; do
+            if ! grep -q "DEFINE_STATIC_KEY_TRUE(${key});" "$RUNTIME"; then
+              sed -i "/DEFINE_STATIC_KEY_TRUE(ksu_is_init_rc_hook_enabled);/a DEFINE_STATIC_KEY_TRUE(${key});" \
+                "$RUNTIME"
+            fi
+          done
+          grep -q '^void ksu_stop_input_hook_runtime(void);' "$ROOT_DIR/kernel/runtime/ksud.h" || {
+            echo "ERROR: KaliSU input-hook declaration normalization failed" >&2
+            exit 1
+          }
+          for key in ksu_is_input_hook_enabled is_init_second_stage_not_executed is_first_zygote; do
+            grep -q "DEFINE_STATIC_KEY_TRUE(${key});" "$RUNTIME" || {
+              echo "ERROR: KaliSU runtime key ${key} normalization failed" >&2
+              exit 1
+            }
+          done
           # The direct-hook ABI supersedes KaliSU's legacy syscall event bridge;
           # that bridge targets the pre-conversion sucompat signatures.
           sed -i '/hook\/syscall_event_bridge\.o/d' "$ROOT_DIR/kernel/Kbuild"
