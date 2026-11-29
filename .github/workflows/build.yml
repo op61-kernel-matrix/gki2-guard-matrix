@@ -230,6 +230,14 @@ jobs:
         uses: ./.github/actions/mark-no-root-build-metadata
         with:
           root_flavor: ${{ inputs.root_flavor }}
+      - name: Disable in-tree SuSFS for KaliSU external LKM
+        if: inputs.root_flavor == 'kalisu' && !contains(inputs.feature_set, 'SUSFS')
+        shell: bash
+        working-directory: ${{ github.workspace }}/kernel/common
+        run: |
+          python3 "${{ github.workspace }}/.github/scripts/append_fragment.py" \
+            "${{ github.workspace }}/.github/fragments/disable-in-tree-susfs-for-kalisu-lkm.fragment" \
+            --dest wild_defconfig.fragment --label disable-in-tree-susfs-for-kalisu-lkm
       - name: Disable SUSFS for BakaSU without SUSFS feature
         if: inputs.root_flavor == 'bakasu' && !contains(inputs.feature_set, 'SUSFS')
         shell: bash
