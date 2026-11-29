@@ -1,0 +1,52 @@
+name: Build GKI2 guard pair
+
+on:
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  dispatch-pair:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Dispatch inline SuSFS reference
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow run main.yml --repo "${{ github.repository }}" --ref "${{ github.ref_name }}" \
+            -f release_type=CI \
+            -f kernel_build_version=6.1.x-android14 \
+            -f os_patch_level=157 \
+            -f page_size=4k \
+            -f brand_name=G2Guard \
+            -f commit_mode=verified \
+            -f root_flavor=KernelSU-Next \
+            -f use_susfs=true \
+            -f use_nomount=false \
+            -f use_bbg=false \
+            -f use_net=false \
+            -f use_ds=false \
+            -f use_usba=false \
+            -f use_perf=false
+
+      - name: Dispatch external guard LKM test
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow run main.yml --repo "${{ github.repository }}" --ref "${{ github.ref_name }}" \
+            -f release_type=CI \
+            -f kernel_build_version=6.1.x-android14 \
+            -f os_patch_level=157 \
+            -f page_size=4k \
+            -f brand_name=G2Guard \
+            -f commit_mode=verified \
+            -f root_flavor=KernelSU-Next \
+            -f use_susfs=false \
+            -f use_nomount=false \
+            -f use_bbg=false \
+            -f use_net=false \
+            -f use_ds=false \
+            -f use_usba=false \
+            -f use_perf=false
