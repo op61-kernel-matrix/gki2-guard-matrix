@@ -474,7 +474,10 @@ jobs:
           page_size: ${{ inputs.page_size }}
 
       - name: Save warm Kleaf cache
-        if: ${{ success() && !inputs.clean_build && !startsWith(inputs.version, 'android12') && !startsWith(inputs.version, 'android13') && steps.kleaf-cache.outputs.cache-hit != 'true' }}
+        # Bazel records only successful actions. Saving after a late compile
+        # failure therefore retains valid objects while excluding the failed
+        # action, which makes iterative compatibility fixes substantially faster.
+        if: ${{ always() && !inputs.clean_build && !startsWith(inputs.version, 'android12') && !startsWith(inputs.version, 'android13') && steps.kleaf-cache.outputs.cache-hit != 'true' }}
         uses: actions/cache/save@v6
         with:
           path: ~/.cache/bazel
