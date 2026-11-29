@@ -452,7 +452,7 @@ jobs:
         id: kleaf-cache
         uses: actions/cache/restore@v6
         with:
-          path: ~/.cache/bazel
+          path: ${{ github.workspace }}/kernel/out/bazel
           key: ${{ runner.os }}-kleaf-${{ inputs.version }}-${{ inputs.sublevel }}-${{ inputs.page_size }}-${{ inputs.root_flavor }}-${{ inputs.feature_set }}-${{ github.sha }}
           restore-keys: |
             ${{ runner.os }}-kleaf-${{ inputs.version }}-${{ inputs.sublevel }}-${{ inputs.page_size }}-${{ inputs.root_flavor }}-${{ inputs.feature_set }}-
@@ -460,7 +460,7 @@ jobs:
       - name: Enforce clean Kleaf build
         if: ${{ inputs.clean_build && !startsWith(inputs.version, 'android12') && !startsWith(inputs.version, 'android13') }}
         shell: bash
-        run: rm -rf ~/.cache/bazel
+        run: rm -rf "${{ github.workspace }}/kernel/out/bazel"
 
       - name: Build Normal Kernel
         env:
@@ -480,7 +480,7 @@ jobs:
         if: ${{ always() && !inputs.clean_build && !startsWith(inputs.version, 'android12') && !startsWith(inputs.version, 'android13') && steps.kleaf-cache.outputs.cache-hit != 'true' }}
         uses: actions/cache/save@v6
         with:
-          path: ~/.cache/bazel
+          path: ${{ github.workspace }}/kernel/out/bazel
           key: ${{ runner.os }}-kleaf-${{ inputs.version }}-${{ inputs.sublevel }}-${{ inputs.page_size }}-${{ inputs.root_flavor }}-${{ inputs.feature_set }}-${{ github.sha }}
 
       - name: Apply KaliSU four-line flashing identity

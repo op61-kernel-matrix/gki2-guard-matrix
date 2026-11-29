@@ -96,10 +96,6 @@ ksu_selinux_security_h := $(shell sed -n '/security_context_to_sid_live/p' $(src
 ifneq ($(strip $(ksu_selinux_security_h)),)
 ccflags-y += -DKSU_HAS_SECURITY_CONTEXT_TO_SID_LIVE=1
 endif
-ksu_selinux_force_state_h := $(shell sed -n '/security_context_to_sid_force/,/);/p' $(srctree)/security/selinux/include/security.h 2>/dev/null | grep 'struct selinux_state')
-ifneq ($(strip $(ksu_selinux_force_state_h)),)
-ccflags-y += -DKSU_SECURITY_CONTEXT_TO_SID_FORCE_TAKES_STATE=1
-endif
 endif
 
 # KaliSU's KPM client is always present but remains inert unless a matching

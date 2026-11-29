@@ -381,7 +381,7 @@ static int __nocfi my_inode_setxattr(struct dentry *dentry, const char *name, co
         rc = backup_rc ?: rc;
     }
 #else
-#ifdef KSU_SECURITY_CONTEXT_TO_SID_FORCE_TAKES_STATE
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 1, 0) || defined(KSU_SECURITY_CONTEXT_TO_SID_FORCE_TAKES_STATE)
     rc = security_context_to_sid_force(&selinux_state, value, size, &newsid);
 #else
     rc = security_context_to_sid_force(value, size, &newsid);
