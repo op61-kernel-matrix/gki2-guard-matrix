@@ -110,7 +110,17 @@ runs:
           # Apply every context-compatible ABI hunk, then verify the complete
           # direct-hook surface below; rejects are expected only for features
           # KaliSU already implements differently.
-          git -C "${{ github.workspace }}" apply --reject --directory=kernel/KaliSU "$VENDORED" || true
+          # KaliSU owns a different init/exit lifecycle.  Pull in only the
+          # direct-hook ABI implementation; applying KernelSU's core/init.c
+          # hunks would reference ksu_late_loaded and hook-manager APIs that do
+          # not exist in KaliSU v17.
+          git -C "${{ github.workspace }}" apply --reject \
+            --directory=kernel/KaliSU \
+            --exclude=kernel/core/init.c \
+            --exclude=kernel/Kbuild \
+            --exclude=kernel/Kconfig \
+            --exclude=kernel/Makefile \
+            "$VENDORED" || true
           find "$ROOT_DIR" -name '*.rej' -delete
           for symbol in ksu_handle_execveat ksu_handle_post_execveat_sucompat \
                         ksu_handle_faccessat ksu_handle_stat ksu_setup_preinit_file \
