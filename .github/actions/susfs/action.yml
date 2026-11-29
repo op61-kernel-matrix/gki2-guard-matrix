@@ -121,6 +121,11 @@ runs:
             --exclude=kernel/KaliSU/kernel/Kconfig \
             --exclude=kernel/KaliSU/kernel/Makefile \
             "$VENDORED" || true
+          # KaliSU's credential helper predates the int-returning KernelSU ABI.
+          # Its operation is equivalent but returns void, so adapt the imported
+          # hook locally and report success after the call.
+          sed -i 's/ret = escape_to_root_for_init();/escape_to_root_for_init(); ret = 0;/' \
+            "$ROOT_DIR/kernel/feature/sucompat.c"
           find "$ROOT_DIR" -name '*.rej' -delete
           for symbol in ksu_handle_execveat ksu_handle_post_execveat_sucompat \
                         ksu_handle_faccessat ksu_handle_stat ksu_setup_preinit_file \
