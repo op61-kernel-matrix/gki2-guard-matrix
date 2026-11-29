@@ -4,6 +4,8 @@
 #include <linux/types.h>
 #include <linux/uaccess.h>
 
+#include "uapi/supercall.h"
+
 /*
  * Android's SuSFS kernel patch routes its reboot-command transport here.
  * Keep this adapter separate from KaliSU's own supercall transport: this is a
