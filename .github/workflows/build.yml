@@ -81,6 +81,11 @@ on:
         required: false
         type: string
         default: ""
+      clean_build:
+        description: "Discard the restored Kleaf/Bazel cache before compiling"
+        required: false
+        type: boolean
+        default: false
 
 jobs:
   build-gki:
@@ -442,6 +447,21 @@ jobs:
           version: ${{ inputs.version }}
           allow_version_mismatch: true
 
+      - name: Restore warm Kleaf cache
+        if: ${{ !inputs.clean_build && !startsWith(inputs.version, 'android12') && !startsWith(inputs.version, 'android13') }}
+        id: kleaf-cache
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/.cache/bazel
+          key: ${{ runner.os }}-kleaf-${{ inputs.version }}-${{ inputs.sublevel }}-${{ inputs.page_size }}-${{ inputs.root_flavor }}-${{ inputs.feature_set }}-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-kleaf-${{ inputs.version }}-${{ inputs.sublevel }}-${{ inputs.page_size }}-${{ inputs.root_flavor }}-${{ inputs.feature_set }}-
+
+      - name: Enforce clean Kleaf build
+        if: ${{ inputs.clean_build && !startsWith(inputs.version, 'android12') && !startsWith(inputs.version, 'android13') }}
+        shell: bash
+        run: rm -rf ~/.cache/bazel
+
       - name: Build Normal Kernel
         env:
           SOURCE_DATE_EPOCH: ${{ env.SOURCE_DATE_EPOCH }}
@@ -452,6 +472,13 @@ jobs:
         with:
           version: ${{ inputs.version }}
           page_size: ${{ inputs.page_size }}
+
+      - name: Save warm Kleaf cache
+        if: ${{ success() && !inputs.clean_build && !startsWith(inputs.version, 'android12') && !startsWith(inputs.version, 'android13') && steps.kleaf-cache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v6
+        with:
+          path: ~/.cache/bazel
+          key: ${{ runner.os }}-kleaf-${{ inputs.version }}-${{ inputs.sublevel }}-${{ inputs.page_size }}-${{ inputs.root_flavor }}-${{ inputs.feature_set }}-${{ github.sha }}
 
       - name: Apply KaliSU four-line flashing identity
         if: inputs.root_flavor == 'kalisu'

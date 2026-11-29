@@ -56,10 +56,14 @@ static const struct kernel_param_ops kalisu_block_modules_param_ops = {
 // module_param_cb() has no prefix for a loadable module, but Kbuild prefixes
 // it when this source is built into the kernel. Register it as a core parameter
 // in the native build so both architectures accept the exact same KaliSU key.
+// Android 14's 6.1 GKI does not expose the newer __core_param_cb helper, but
+// its underlying __module_param_call API is available and is what core_param()
+// itself uses. Keep the empty prefix so the boot argument remains exactly
+// "kalisu_block_modules" rather than gaining the built-in object prefix.
 #ifdef MODULE
 module_param_cb(kalisu_block_modules, &kalisu_block_modules_param_ops, NULL, 0);
 #else
-__core_param_cb(kalisu_block_modules, &kalisu_block_modules_param_ops, NULL, 0);
+__module_param_call("", kalisu_block_modules, &kalisu_block_modules_param_ops, NULL, 0, -1, 0);
 #endif
 MODULE_PARM_DESC(kalisu_block_modules, "KaliSU comma-separated native module blocklist");
 

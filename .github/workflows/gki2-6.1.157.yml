@@ -27,4 +27,5 @@ jobs:
       brand_name: G2Guard
       keep_kmi: false
       allow_version_mismatch: false
+      clean_build: false
       page_size: 4k
