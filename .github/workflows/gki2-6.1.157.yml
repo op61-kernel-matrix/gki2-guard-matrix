@@ -45,7 +45,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
   build:
-    name: KaliSU v17 + SuSFS 2.4.0
+    name: KaliSU v17 + external SuSFS LKM
     needs: reference-baseline
     uses: ./.github/workflows/build.yml
     with:
@@ -54,11 +54,12 @@ jobs:
       kernel_version: "6.1"
       sublevel: "157"
       os_patch_level: 2025-12
-      variant: GKI2-KaliSU-v17-SuSFS
-      feature_set: SUSFS
+      variant: GKI2-KaliSU-v17-LKM
+      # SuSFS is supplied by the external LKM. Do not patch it into this GKI2
+      # kernel, otherwise KaliSU and the module expose competing implementations.
+      feature_set: Base
       root_flavor: kalisu
       root_commit: ${{ github.sha }}
-      susfs_commit: f76b81f2a6bf98e4029cc0c823c054edbec29803
       kernel_patches_commit: 70c394f16d82b0f85a4f07617630d82dde6d203c
       anykernel3_commit: e1e9dce98430c5c6f231f7094a8c7f4ecaf50948
       brand_name: G2Guard
