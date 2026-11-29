@@ -116,10 +116,10 @@ runs:
           # not exist in KaliSU v17.
           git -C "${{ github.workspace }}" apply --reject \
             --directory=kernel/KaliSU \
-            --exclude=kernel/core/init.c \
-            --exclude=kernel/Kbuild \
-            --exclude=kernel/Kconfig \
-            --exclude=kernel/Makefile \
+            --exclude=kernel/KaliSU/kernel/core/init.c \
+            --exclude=kernel/KaliSU/kernel/Kbuild \
+            --exclude=kernel/KaliSU/kernel/Kconfig \
+            --exclude=kernel/KaliSU/kernel/Makefile \
             "$VENDORED" || true
           find "$ROOT_DIR" -name '*.rej' -delete
           for symbol in ksu_handle_execveat ksu_handle_post_execveat_sucompat \
