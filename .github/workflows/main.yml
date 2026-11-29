@@ -71,6 +71,7 @@ on:
           - SukiSU-Ultra
           - KowSU
           - FinaSU
+          - KaliSU
           - No Root
           - All (KernelSU-Next + KernelSU + BakaSU)
         default: All (KernelSU-Next + KernelSU + BakaSU)
@@ -456,6 +457,11 @@ jobs:
               echo "root_flavor=finasu" >> "$GITHUB_OUTPUT"
               emit root_commit "$FINASU_COMMIT"
               ROOT_MATRIX="[$(mk_entry finasu FinaSU "$FINASU_COMMIT" true)]"
+              ;;
+            KaliSU)
+              echo "root_flavor=kalisu" >> "$GITHUB_OUTPUT"
+              emit root_commit "$GITHUB_SHA"
+              ROOT_MATRIX="[$(mk_entry kalisu KaliSU "$GITHUB_SHA" true)]"
               ;;
             KowSU)
               if [ "${{ inputs.use_susfs }}" = "true" ]; then

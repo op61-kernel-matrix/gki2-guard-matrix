@@ -11,7 +11,7 @@ jobs:
   dispatch-pair:
     runs-on: ubuntu-latest
     steps:
-      - name: Dispatch rootless GKI2 with inline SuSFS
+      - name: Dispatch KaliSU v17 GKI2 with inline SuSFS
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -22,7 +22,7 @@ jobs:
             -f page_size=4k \
             -f brand_name=G2Guard \
             -f commit_mode=verified \
-            -f root_flavor="No Root" \
+            -f root_flavor="KaliSU" \
             -f use_susfs=true \
             -f use_nomount=false \
             -f use_bbg=false \
@@ -31,7 +31,7 @@ jobs:
             -f use_usba=false \
             -f use_perf=false
 
-      - name: Dispatch rootless GKI2 for external guard LKM
+      - name: Dispatch KaliSU v17 GKI2 for external guard LKM
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -42,7 +42,7 @@ jobs:
             -f page_size=4k \
             -f brand_name=G2Guard \
             -f commit_mode=verified \
-            -f root_flavor="No Root" \
+            -f root_flavor="KaliSU" \
             -f use_susfs=false \
             -f use_nomount=false \
             -f use_bbg=false \
