@@ -126,6 +126,9 @@ runs:
           # hook locally and report success after the call.
           sed -i 's/ret = escape_to_root_for_init();/escape_to_root_for_init(); ret = 0;/' \
             "$ROOT_DIR/kernel/feature/sucompat.c"
+          # The direct-hook ABI supersedes KaliSU's legacy syscall event bridge;
+          # that bridge targets the pre-conversion sucompat signatures.
+          sed -i '/hook\/syscall_event_bridge\.o/d' "$ROOT_DIR/kernel/Kbuild"
           find "$ROOT_DIR" -name '*.rej' -delete
           for symbol in ksu_handle_execveat ksu_handle_post_execveat_sucompat \
                         ksu_handle_faccessat ksu_handle_stat ksu_setup_preinit_file \
