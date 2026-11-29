@@ -6,6 +6,9 @@
 #include <linux/sched.h>
 #include <linux/workqueue.h>
 #include <linux/moduleparam.h>
+#ifdef CONFIG_KSU_SUSFS
+#include <linux/susfs.h>
+#endif
 
 #include "policy/allowlist.h"
 #include "policy/app_profile.h"
@@ -104,6 +107,10 @@ module_param(spoof_version, charp, 0);
 int __init kernelsu_init(void)
 {
     int ret;
+
+#ifdef CONFIG_KSU_SUSFS
+    susfs_init();
+#endif
 
     pr_info("welcome to KaliSU version " __stringify(KERNEL_SU_VERSION) ", package name " KSU_PACKAGE_NAME "\n");
 #if defined(__x86_64__) && !defined(CONFIG_KSU_X86_PATCH_SYSCALL_DISPATCHER)

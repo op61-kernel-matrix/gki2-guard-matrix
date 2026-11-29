@@ -46,6 +46,7 @@ kalisu-objs += extension/extension.o
 kalisu-objs += extension/cpu_spoof.o
 kalisu-objs += extension/umount_paths.o
 kalisu-objs += extension/susfs_extension.o
+kalisu-$(CONFIG_KSU_SUSFS) += extension/susfs_kernel_bridge.o
 kalisu-objs += extension/version_spoof.o
 kalisu-objs += extension/kpm.o
 kalisu-objs += extension/kpm/kpm.o
@@ -189,8 +190,11 @@ KSU_PACKAGE_NAME ?= com.nostalgicmultiverse.kalisu.manager
 else
 KSU_PACKAGE_NAME ?= com.nostalgicmultiverse.kalisu.manager.pr
 endif
-KSU_EXPECTED_SIZE ?= 0x53b
-KSU_EXPECTED_HASH ?= d8ed664c1c83cf2a49ee45f3c1e6cecdc7ecc2697fcb877db03ecd70713aa546
+# KaliSU v17 release manager: com.nostalgicmultiverse.kalisu.manager,
+# versionCode 30000.  These are the exact DER certificate length and SHA-256
+# extracted from KaliSU-HiddenLegacySuSFS-ColorTabs-v17-test.apk.
+KSU_EXPECTED_SIZE ?= 0x02e8
+KSU_EXPECTED_HASH ?= db7afeb11e6c6c4eadd99de2b346d42ca9e9eaae8852d6caa1a7df68809922aa
 
 $(info -- KaliSU Manager package name: $(KSU_PACKAGE_NAME))
 $(info -- KaliSU Manager signature size: $(KSU_EXPECTED_SIZE))

@@ -453,6 +453,22 @@ jobs:
           version: ${{ inputs.version }}
           page_size: ${{ inputs.page_size }}
 
+      - name: Apply KaliSU four-line flashing identity
+        if: inputs.root_flavor == 'kalisu'
+        shell: bash
+        run: |
+          set -euo pipefail
+          install -m 0755 "${{ github.workspace }}/packaging/anykernel.sh" \
+            "${{ github.workspace }}/AnyKernel3/anykernel.sh"
+          install -m 0644 "${{ github.workspace }}/packaging/banner" \
+            "${{ github.workspace }}/AnyKernel3/banner"
+          if grep -RniE 'WildKernels|TheWildJames|Morgan Weedman' \
+              "${{ github.workspace }}/AnyKernel3/anykernel.sh" \
+              "${{ github.workspace }}/AnyKernel3/banner"; then
+            echo "ERROR: forbidden inherited flashing identity remains" >&2
+            exit 1
+          fi
+
       - name: ABI gate
         # Compares Module.symvers CRCs against the stock ABI of the tree that was
         # built and fails on any symbol whose CRC moved.
