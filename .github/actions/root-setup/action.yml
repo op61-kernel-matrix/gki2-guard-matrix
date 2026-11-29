@@ -93,12 +93,24 @@ runs:
 
         if [ "$flavor" = "kalisu" ]; then
           source_dir="${GITHUB_WORKSPACE}/kalisu/kernel"
+          source_uapi="${GITHUB_WORKSPACE}/kalisu/uapi"
           [ -f "$source_dir/Kconfig" ] && [ -f "$source_dir/Kbuild" ] || {
             echo "Vendored KaliSU v17 kernel integration is incomplete." >&2
             exit 1
           }
+          [ -f "$source_uapi/app_profile.h" ] && [ -f "$source_uapi/supercall.h" ] || {
+            echo "Vendored KaliSU v17 UAPI headers are incomplete." >&2
+            exit 1
+          }
           mkdir -p "$directory/kernel"
           cp -a "$source_dir/." "$directory/kernel/"
+          mkdir -p "$directory/uapi"
+          cp -a "$source_uapi/." "$directory/uapi/"
+          # KaliSU keeps kernel/include/uapi as a relative symlink to the
+          # repository-level UAPI directory. Windows checkouts materialize
+          # that symlink as a text file, so recreate it on the Linux runner.
+          rm -f "$directory/kernel/include/uapi"
+          ln -s ../../uapi "$directory/kernel/include/uapi"
           actual_commit="$GITHUB_SHA"
         else
           git clone --no-checkout "$repo" "$directory"
