@@ -8,8 +8,45 @@ permissions:
   contents: write
 
 jobs:
+  reference-baseline:
+    name: Verify v3.1.2 reference baseline
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Verify the proven OP13r artifact metadata
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: sakfi/OP_KSUN_FS
+          TAG: v3.1.2
+          ASSET: SKF_OP13r_A16_android14-6.1.157_KSUN_33646.zip
+        run: |
+          set -euo pipefail
+          asset_json="$(gh api "repos/$REPOSITORY/releases/tags/$TAG" \
+            --jq ".assets[] | select(.name == \"$ASSET\") | {name, size, digest}")"
+          [ -n "$asset_json" ] || {
+            echo "::error::Reference artifact $ASSET is missing from $REPOSITORY $TAG"
+            exit 1
+          }
+          size="$(jq -r '.size' <<<"$asset_json")"
+          [ "$size" = "18817118" ] || {
+            echo "::error::Reference artifact size changed: expected 18817118, got $size"
+            exit 1
+          }
+          {
+            echo "## Reference baseline"
+            echo
+            echo "- Release: \`$REPOSITORY@$TAG\`"
+            echo "- Device artifact: \`$ASSET\`"
+            echo "- Size: \`$size\` bytes"
+            echo "- Digest: \`$(jq -r '.digest // "not published"' <<<"$asset_json")\`"
+            echo
+            echo "> The reference is used only to lock the proven Android 14 / 6.1.157 build baseline."
+            echo "> Its KSUN Image is not repackaged or relabeled; the build below compiles KaliSU v17 from this repository."
+          } >> "$GITHUB_STEP_SUMMARY"
+
   build:
     name: KaliSU v17 + SuSFS 2.4.0
+    needs: reference-baseline
     uses: ./.github/workflows/build.yml
     with:
       version: android14-6.1

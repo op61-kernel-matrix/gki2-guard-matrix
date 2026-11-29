@@ -126,6 +126,20 @@ runs:
           # hook locally and report success after the call.
           sed -i 's/ret = escape_to_root_for_init();/escape_to_root_for_init(); ret = 0;/' \
             "$ROOT_DIR/kernel/feature/sucompat.c"
+          # The imported KernelSU hook patch also changes the helper itself to
+          # return int. KaliSU v17 deliberately keeps the original void ABI,
+          # and app_profile.h/core/init.c still declare and call that ABI.
+          # Restore the staged definition after the partial patch so all three
+          # sites agree; the failure paths remain equivalent for a void helper.
+          sed -i \
+            -e 's/^int escape_to_root_for_init(void)$/void escape_to_root_for_init(void)/' \
+            -e '/^void escape_to_root_for_init(void)$/,/^}/ s/return -EINVAL;/return;/' \
+            -e '/^void escape_to_root_for_init(void)$/,/^}/ s/^[[:space:]]*return 0;[[:space:]]*$/    return;/' \
+            "$ROOT_DIR/kernel/policy/app_profile.c"
+          grep -q '^void escape_to_root_for_init(void)$' "$ROOT_DIR/kernel/policy/app_profile.c" || {
+            echo "ERROR: KaliSU credential helper ABI normalization failed" >&2
+            exit 1
+          }
           # The direct-hook ABI supersedes KaliSU's legacy syscall event bridge;
           # that bridge targets the pre-conversion sucompat signatures.
           sed -i '/hook\/syscall_event_bridge\.o/d' "$ROOT_DIR/kernel/Kbuild"
